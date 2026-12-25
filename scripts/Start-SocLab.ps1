@@ -34,7 +34,7 @@
 
 .PARAMETER Demo
   For the final demo recording (docs/09-final-demo.md): a title at the start, the local AI warmed up, and at
-  READY one key press opens everything together: the SOC Console, Splunk, IRIS, Caldera, Discord and the
+  READY, Enter closes this window and opens everything together: the SOC Console, Splunk, IRIS, Caldera, Discord (the lab server) and the
   SSH terminals.
 
 .EXAMPLE
@@ -84,7 +84,18 @@ curl --silent --max-time 140 http://127.0.0.1:11434/api/generate -d '{"model":"l
 
 # Demo mode (final demo recording): EVERYTHING opens together after the key press (Sabbir, 2026-12-22):
 # the SOC Console first, then Splunk, IRIS and Caldera, then the Discord app ("discord://").
-$DemoPages = @('https://192.168.50.20:8080') + @($Pages | Where-Object { $_ -ne 'https://192.168.50.20:8080' }) + @('discord://')
+# Discord opens straight on the lab's server when scripts\config.local.discord.txt holds the #alerts channel's
+# link (in Discord: right-click #alerts -> Copy Link). That file is on .gitignore (config.local.*): it never
+# goes to GitHub. No file: Discord opens on whatever it showed last.
+$DiscordPage = 'discord://'
+$discordFile = Join-Path $PSScriptRoot 'config.local.discord.txt'
+if (Test-Path $discordFile) {
+    $link = (Get-Content $discordFile -TotalCount 1).Trim()
+    if ($link -match '^https://(?:ptb\.|canary\.)?discord(?:app)?\.com/channels/(\d+)/(\d+)') {
+        $DiscordPage = "discord://-/channels/$($Matches[1])/$($Matches[2])"
+    }
+}
+$DemoPages = @('https://192.168.50.20:8080') + @($Pages | Where-Object { $_ -ne 'https://192.168.50.20:8080' }) + @($DiscordPage)
 
 # ---------------------------------------------------------------- helpers
 function Write-Step([string]$Text) { Write-Host "`n== $Text" -ForegroundColor Cyan }
@@ -578,8 +589,11 @@ if ($problems.Count -eq 0 -and -not $NoTerminals) { Open-LabTerminals }
 if ($Demo) {
     if ($problems.Count -eq 0) {
         Write-Host ''
-        Write-Host '   Press any key to open the SOC Console, Splunk, IRIS, Caldera, Discord and the SSH terminals...' -ForegroundColor Cyan
-        [void][System.Console]::ReadKey($true)
+        Write-Host '   Press Enter to continue: this window closes and the SOC Console, Splunk, IRIS, Caldera,' -ForegroundColor Cyan
+        Write-Host '   Discord (the lab server) and the SSH terminals open.' -ForegroundColor Cyan
+        do { $key = [System.Console]::ReadKey($true) } until ($key.Key -eq 'Enter')
+        Write-Host "`nLog of this run: $logFile"
+        Stop-Transcript | Out-Null
         # everything together (Sabbir's correction 2026-12-22): SOC Console, Discord, then the terminals
         if (-not $NoBrowser) {
             foreach ($page in $DemoPages) {
@@ -587,6 +601,7 @@ if ($Demo) {
             }
         }
         Open-LabTerminals
+        exit 0      # the start window closes here (Start-SocLab-Demo.cmd has no pause)
     } else {
         Write-Host ''
         Write-Host '   Not everything is online, so no terminals. Read the problems above.' -ForegroundColor Yellow
