@@ -47,7 +47,7 @@ flowchart LR
 - [x] **Phase 3:** the local AI that writes reports
   - [x] Local AI installed (Ollama, model Llama 3.1 8B), reachable only from inside its own virtual computer
   - [x] Tested: wrong from memory, correct when given the facts, says "Not in the facts" when it doesn't know
-  - [x] Playbooks the AI reads for each alert: 16 so far, one for every alarm (see `playbooks/`)
+  - [x] Playbooks the AI reads for each alert: 19, one for every alarm (see `playbooks/`)
   - [x] Small app that receives Splunk alerts and asks the AI for a report
   - [x] Runs as a service: starts by itself, and a small database (SQLite) makes sure no alert is lost when it restarts
   - [x] **Live test passed (27 Nov 2026):** attack at 13:10, Splunk alert at 13:20, AI report at 13:23, with nobody touching anything
@@ -104,11 +104,10 @@ flowchart LR
   - Its alerts go to Splunk (`index=suricata`), one Splunk alert per attacker -> target pair, then the same chain: AI triage with its own playbook -> IRIS -> Discord
   - Tuned: known-harmless sources silenced per source only; the SOC Console's own kali check passed by a local rule
   - Found and fixed on the way: siem accepted "logs" from kali on port 9997 (now only win-target and ai-mw)
-- [ ] **Final: the demo** (after everything else is finished)
-  - Video-game style: the lab as a game world, the attacker as the enemy, the defences as guards and shields, and the viewer can play the analyst who decides
-  - A short animated film (1–2 minutes): the attack travels across the five virtual computers, Splunk catches it, the AI triages it, IRIS opens a case and a human clicks Isolate in Discord
-  - An interactive web page: click each computer to see what runs on it and which problems were solved
-  - A real screen recording of a live attack, as proof that it actually works
+- [x] **Final: the demo video** (29 Dec 2026, see docs/09-final-demo.md)
+  - 13:46 long, in 11 parts: the lab starts, an attack runs, the alarms fire, the AI explains, a human decides
+  - Real screen recordings of a live attack, with a voice-over and captions
+  - One double-click starts the lab for the demo (`scripts/Start-SocLab-Demo.cmd`)
 
 ---
 
@@ -148,6 +147,7 @@ Each step has its own guide with every command explained in plain words.
 | 6 | Custom SOC dashboard (the SOC Console) | [docs/06-soc-dashboard-plan.md](docs/06-soc-dashboard-plan.md) |
 | 7 | Chat with the bot | [docs/07-discord-chat.md](docs/07-discord-chat.md) |
 | 8 | Suricata, the network camera | [docs/08-suricata.md](docs/08-suricata.md) |
+| 9 | The final demo video: the plan and every caption | [docs/09-final-demo.md](docs/09-final-demo.md) |
 | - | Start and stop the whole lab with one double-click | [docs/lab-startup.md](docs/lab-startup.md) |
 
 The guides also list **what went wrong and how I fixed it**, because that is where most of the learning happened.
